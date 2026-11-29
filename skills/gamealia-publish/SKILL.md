@@ -141,7 +141,8 @@ Other tools: `gamealia_list_games`, `gamealia_list_versions`, `gamealia_get_stat
 
 When the developer's game is a downloadable Android or iOS app with no web version, list it for
 free in Gamealia's **Mobile games** section instead of the web workflow. There is no build, no
-upload, no autotest and no SDK; mobile listings show no ads, so no revenue share applies.
+upload, no autotest and no SDK. Mobile listings have no revenue share: their pages may show
+Gamealia's own ads, which are not shared.
 
 1. `gamealia_whoami` (and `gamealia_accounts` if they belong to several accounts).
 2. `gamealia_create_game` with `kind: "mobile"`, `slug`, `title`, `description`, `tags` and
