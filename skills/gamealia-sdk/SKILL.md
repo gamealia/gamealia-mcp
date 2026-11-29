@@ -26,8 +26,12 @@ Gamealia.game.loadingStart();
 Gamealia.game.loadingStop();   // REQUIRED when the game is ready: the autotest fails without it
 Gamealia.game.gameplayStart(); // required: real play starts (after the first input, level start, unpause)
 Gamealia.game.gameplayStop();  // required: play stops (game over, pause menu, level end)
-Gamealia.game.happyTime();     // a big moment (win, record)
+Gamealia.game.happyTime();     // a big moment (win, record); optional intensity 0..1
 ```
+
+Optional: `Gamealia.game.loadingProgress(percent)` (0..100 while loading), `Gamealia.game.movePill({ topPercent, topPx })`
+(moves the portal's exit-fullscreen button off your UI), `await Gamealia.openExternalLink(url)` (opens an http(s) link in a new
+tab; never `window.open`). `init().offline` is `true` in the installed app's offline copy (guest, no ads, no online features).
 
 `init()` resolves with `{ environment, locale, gameId, user, joinRoom, joinKey, device, deviceClass, country, app, os, browser }`:
 `deviceClass` is `"mobile" | "tablet" | "desktop"`, `country` an ISO 3166-1 alpha-2 code from the connection
@@ -41,7 +45,7 @@ Uncaught script errors are reported automatically (Insights: crash rates while l
 call `Gamealia.game.reportError(message)` for errors the game catches itself.
 Custom events for the developer's Insights: `Gamealia.game.track(category, what, action?)` (each name 1-32 of
 `[a-z0-9_-]`, counted per day, never per player); purchases through the game's own provider:
-`Gamealia.analytics.trackOrder({ provider, sku, amount, currency })` (self-reported, shown only to the developer).
+`Gamealia.analytics.trackOrder({ provider, sku, amount, currency, status })` (status `new|done|canceled`, only `done` or no status counts as a purchase; self-reported, shown only to the developer).
 Screenshots for player feedback (only when the player opts in) are automatic from the largest canvas; a game
 without a canvas, or one that wants to pick its image, calls `Gamealia.game.onCapture(() => canvas | dataUrl | null)`.
 
@@ -104,7 +108,7 @@ false); the page's `?gd<Name>=` params arrive as `init().joinParams`.
 ## Players
 
 - `await Gamealia.user.get()`: `{ id, username, avatarUrl }` or `null` for a guest.
-- `await Gamealia.user.getToken()`: a signed token for the game's own backend to verify, or `null` (ES256, 5 min; JWKS URL, `iss`, `aud` and `kid` are on the game's dashboard page, "Player tokens").
+- `await Gamealia.user.getToken()`: a signed token for the game's own backend to verify, or `null` (ES256, 5 min; JWKS URL, `iss`, `aud` and `kid` are on the game's dashboard page, "Player tokens"). A backend that prefers not to check signatures sends it to `GET https://api.gamealia.app/v1/auth/verify-token?game_id=<game id>` (`Authorization: Bearer <token>`); the token also carries CrazyGames' claim names (`userId`, `profilePictureUrl`).
 - `await Gamealia.user.requestLogin()`: shows the portal sign-in. Never build a login of your own (linking an existing account on your servers with a one-time code is allowed: see the user-accounts doc).
 - `await Gamealia.user.requestLinkConsent()`: before linking the player's Gamealia account to an account on the game's own servers, ask it (portal dialog; guests sign in first): `true` = allowed, `false` = not now. The server sees the per-game player id and username, never the e-mail.
 - `Gamealia.user.onChange(cb)`. Guests must always be able to play.
@@ -127,8 +131,8 @@ invites, room lists, Join and the key prompt. Build any subset and declare it in
 - Join code, every multiplayer game: `const { joinRoom } = await Gamealia.init()` (=
   `room.getJoinCode()`) and `Gamealia.on("roomJoin", (code, { key }) => connect(code, key))`.
 - Invites: `Gamealia.room.showInvite(code)` (sheet with the player's online friends) or
-  `await Gamealia.room.inviteLink(code, { level: "3" })` (optional params, at most 10, values up to 64 characters,
-  travel as `gd<Name>`; the joined game reads them in `init().joinParams`). Friends can also invite from Gamealia once
+  `await Gamealia.room.inviteLink(code, { level: "3" })` (optional params, up to 2,000 characters
+  in all, travel as `gd<Name>`; the joined game reads them in `init().joinParams`). Friends can also invite from Gamealia once
   the game reports a room. The invited friend gets `code` unchanged.
 - "Play with friends": when `init().instantMultiplayer` is true, create a room right away and call
   `room.showInvite(code)` (skip the menus).
@@ -200,9 +204,11 @@ numbers refused, insults masked), rate-limits it (1 per 1.5 s, 20 per minute) an
 ## Peer to peer (WebRTC signaling)
 
 Optional, for fast games of up to 8 players without a game server: `Gamealia.p2p` relays WebRTC signaling between
-the players of one room code; the game data goes player to player. Gamealia gives public STUN servers only, **no TURN
-relay**: strict NATs / corporate networks may not connect (the developer can add their own TURN server in
-`iceServers`; Gamealia does not provide one). Tell the developer this before choosing p2p over a server.
+the players of one room code; the game data goes player to player. **TURN relay included** (capped below the free
+monthly allowance; falls back to STUN): after `join`, `Gamealia.p2p.iceServers()` lists Gamealia's TURN relay
+(short-lived credentials) plus public STUN, so strict NATs / corporate networks usually connect too; once the
+monthly allowance is used up, joins get just the public STUN servers until the next month, so keep a fallback (the developer can
+also pass their own TURN server in `iceServers`). Unity: `Gamealia.P2P.GetIceServers()`; Godot: `p2p_ice_servers()`.
 
 - `await Gamealia.p2p.join(code)` → `{ ok, peerId, peers }` or `{ ok: false, error: "full" | "bad-room" | "unavailable" }`.
   Peer ids = the player's per-game id (signed in) or a random guest id; one room at a time; `p2p.leave()`.
@@ -251,7 +257,11 @@ Honor `mute` / `unmute` (silence all sound, restore it): the autotest's `mute_re
   `has_adblock()` / `Ad.HasAdblock`, `device_class` / `country` / `os_name` / `browser_name` (Unity `DeviceClass` /
   `Country` / `Os` / `Browser`) and in-game banners (Unity `Ad.RequestBanner` / `RequestResponsiveBanner` /
   `ClearBanner` + event `Ad.OnBanner`, Godot `request_banner` / `request_responsive_banner` / `clear_banner` + signal
-  `banner_state`; they show once ads are live).
+  `banner_state`; they show once ads are live). Unity extras: awaitable `*Async` calls (`Task`), PlayerPrefs-like
+  `Gamealia.Data.GetInt/SetInt/...`, `Gamealia.Settings.AutoPauseDuringAds`, the `GamealiaBanner` component,
+  `Gamealia.CopyToClipboard`, `Gamealia.Analytics.TrackOrder`; Unity 5.6-2020.3 builds made with Poki's Unity package run
+  through the Poki shim and its templates. Godot 4.0-4.2 (threaded exports) and 3.5 are supported, with `track_order` and
+  `data_has_key`.
 - **Phaser 3:** load `https://gamealia.app/sdk/phaser-plugin.js` after the SDK tag and add
   `plugins: { global: [{ key: "Gamealia", plugin: window.GamealiaPlugin, start: true, data: { loadingScene: "Boot", gameplayScenes: ["Game"] } }] }`
   to the game config: it calls init, loadingStop and gameplayStart/Stop from the scene events and
@@ -306,9 +316,13 @@ Honor `mute` / `unmute` (silence all sound, restore it): the autotest's `mute_re
 
   Details: https://gamealia.app/docs/other-engines.
 - **CrazyGames SDK:** load `https://gamealia.app/sdk/crazygames.js` instead of the CrazyGames
-  script; `CrazyGames.SDK` calls keep working.
+  script; `CrazyGames.SDK` calls keep working (v2 `(error, result)` callbacks and CrazyGames' error codes included). A backend
+  that submitted scores to CrazyGames' Leaderboard API points to `https://api.gamealia.app/v1/leaderboard/scores` with the
+  game's server key (same body and answer shape).
 - **Poki SDK:** load `https://gamealia.app/sdk/poki.js` instead of the Poki script; `PokiSDK`
-  calls keep working.
+  calls keep working (`gameLoadingProgress`, `happyTime(intensity)`, `movePill`, `measure`, `openExternalLink`,
+  `shareableURL` included). Poki AUDS user data maps onto `Gamealia.content`; Poki Netlib games load
+  `https://gamealia.app/sdk/netlib.js` instead of Netlib (runs on `Gamealia.p2p`, lobbies included).
 
 ## Rules that affect code
 

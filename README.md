@@ -22,16 +22,20 @@ and PlayCanvas, Babylon.js, Wonderland Engine, PixiJS or three.js through the sc
 ## What your game gets on Gamealia
 
 - **Coming from Poki or CrazyGames:** their SDK calls and engine plugins keep working through
-  drop-in compatibility layers, and the server migrates the project for you.
+  drop-in compatibility layers (CrazyGames v2 callbacks and error codes, Poki AUDS and Netlib
+  included), your backend keeps its calls (token verification, CrazyGames-style score API), and the
+  server migrates the project for you.
 - **Quality:** an autotest of about 50 checks on desktop and mobile, each with the exact fix, a
   QR code to try the preview on your phone, and an optional player test (a capped sample of players
-  first, then the full launch with a fit report against the portal median).
+  first, then the full launch with a fit report against the portal median), plus pre-release
+  recordings and repeatable player fit tests of any version.
 - **Insights:** funnel, 7-90 day ranges, traffic origin, load vs play crashes, custom events,
-  D1/D7 audience and completion %. Player feedback with screenshots, recapped weekly by e-mail, and
-  opt-in playtest recordings (game screen and input timeline).
-- **Store page:** cover A/B experiments, preview videos, the listing in 32 languages, brand assets
+  D1/D7 audience, completion %, playtime, load times, device/version/country splits and category
+  benchmarks. Player feedback with screenshots, recapped weekly by e-mail, and
+  opt-in playtest recordings (game screen, input timeline and console).
+- **Store page:** cover A/B experiments, preview videos and a portrait cover, the listing in 32 languages, brand assets
   and "Play on Gamealia" badges.
-- **Social:** leaderboards (weekly seasons, trophies, server API), friends, parties, "Play with
+- **Social:** leaderboards (weekly seasons, trophies, server API, suspicious score flagging), friends, parties, "Play with
   friends", invite links, rooms and multiplayer with peer-to-peer signaling, game chat.
 - **Player data:** cloud save with a localStorage and IndexedDB mirror, shared player content, player
   accounts with tokens your server verifies (optional per-game signing keys).

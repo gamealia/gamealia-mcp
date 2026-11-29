@@ -124,8 +124,12 @@ Run the steps in order. Each tool result ends with `next` suggestions: follow th
     links, cloud save (a localStorage and IndexedDB mirror, automatic for shim games), custom events and
     completion % for Insights (funnel, traffic origin, crashes, D1/D7), player feedback recaps,
     playtest recordings (opt-in players, screen and input timeline), in-game banners on menu and
-    level-end screens (they show once ads are live; warning `banner_layout`), a cover A/B experiment, a preview video, the developer's own link (`?ref=dev`) and the
-    "Play on Gamealia" badges. A game also on Poki or CrazyGames keeps working through the
+    level-end screens (they show once ads are live; warning `banner_layout`), a cover A/B experiment, a preview video, a portrait cover and
+    portrait clip for portrait games, suspicious score flagging on leaderboards, pre-release recordings or a repeatable
+    player fit test before an update (Insights page; compare two versions), category benchmarks on the Insights page,
+    the developer's own link (`?ref=dev`) and the
+    "Play on Gamealia" badges. Guides worth pointing to: https://gamealia.app/docs/onboarding,
+    /docs/engagement, /docs/cover-design, /docs/localization, /docs/reading-results, /docs/choosing-an-engine. A game also on Poki or CrazyGames keeps working through the
     compatibility shims (`gamealia_integrate_sdk` migrates it). Everything the platform offers:
     `gamealia://docs/en-features` (https://gamealia.app/docs/features).
 
