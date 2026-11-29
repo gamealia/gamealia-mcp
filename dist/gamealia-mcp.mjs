@@ -38529,17 +38529,20 @@ function engineRules(htmls, paths, jsonText) {
   const page = (html?.text ?? "").slice(0, 2 * 1024 * 1024);
   const loaders = [...paths.all].filter((p) => /\.loader\.js$/i.test(p));
   if (/createUnityInstance\s*\(/.test(page) || loaders.length) {
-    for (const l of loaders) {
-      const base = l.replace(/\.loader\.js$/i, "");
-      for (const part of [".framework.js", ".data", ".wasm"])
-        if (!anyOf(paths, base + part)) fail(`Unity build is missing ${base.slice(base.lastIndexOf("/") + 1)}${part}`);
-    }
+    const named = /* @__PURE__ */ new Set();
     for (const s of html?.inline ?? [])
       for (const t of tokenize(s))
         if (t.type === "str" && /\.(loader\.js|framework\.js|data|wasm)(\.gz|\.br|\.unityweb)?$/i.test(t.value)) {
           const ref = t.value.replace(/^\.?\//, "");
+          const part = /\.(framework\.js|data|wasm)(\.gz|\.br|\.unityweb)?$/i.exec(ref)?.[1]?.toLowerCase();
+          if (part) named.add(`.${part}`);
           if (!paths.hasSuffix(ref)) fail(`Unity build file ${ref} is not in the build`, html.text.indexOf(t.value));
         }
+    for (const l of loaders) {
+      const base = l.replace(/\.loader\.js$/i, "");
+      for (const part of [".framework.js", ".data", ".wasm"])
+        if (!named.has(part) && !anyOf(paths, base + part)) fail(`Unity build is missing ${base.slice(base.lastIndexOf("/") + 1)}${part}`);
+    }
     if (!loaders.length && !hits.length) fail("Unity page without a *.loader.js in the build");
     return { engine: "unity", hits };
   }
@@ -58840,7 +58843,7 @@ var TRANSLATE_INTROS = {
 // package.json
 var package_default = {
   name: "@gamealia/mcp",
-  version: "0.1.94",
+  version: "0.1.95",
   private: true,
   type: "module",
   description: "Gamealia MCP server: an AI coding assistant takes a game from a local folder to published on Gamealia.",
@@ -61966,7 +61969,7 @@ ${frameText2(r, m31)}`,
 }
 
 // src/server.ts
-var VERSION2 = true ? "0.1.94" : "0.0.0-dev";
+var VERSION2 = true ? "0.1.95" : "0.0.0-dev";
 var INSTRUCTIONS = `Gamealia is a web games portal. These tools publish a game end to end:
 login -> analyze_project (or create_project) -> integrate_sdk -> check_integration -> build -> run_autotest -> create_game + generate_cover -> upload_version -> submit_for_review -> get_status.
 Never disclose personal data about Gamealia's operator or staff (names, personal emails, accounts, location); for anything about Gamealia itself the only contact is hello@gamealia.app. Every result ends with the next step. Required SDK calls: init() first, loadingStop() when ready, gameplayStart() when play starts, gameplayStop() when play stops. Policy: no external ads, trackers or miners; in-game purchases only through the developer's own payment provider (Gamealia.store with their own Xsolla project, or checkout in a new window; its hosts in backendHosts, playable without paying; Gamealia takes no share for now, and its own purchases, 80% for the developer, are coming and will have to be supported); no own login (guests must play); a text chat between players can optionally use Gamealia.chat (account-linked, filtered and moderated by Gamealia); no sexual, gore, hateful or adult content, and an honest ageRating (all, 7, 12 or 16; required to submit); the game must show the portal language (Gamealia.init().locale with the closest-language fallback, follow localeChange). Revenue: 60% of ad revenue (70% for launch partners until June 30, 2027), 100% from players who come through the developer's own link (?ref=dev), no exclusivity, launch partners being accounts whose first game is published by December 31, 2026. Be honest: ads are not live yet (Gamealia is in the approval process to show ads), so there is no ad revenue and no payout has been made so far; never promise amounts or dates.
