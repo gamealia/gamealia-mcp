@@ -28,7 +28,7 @@ and PlayCanvas, Babylon.js, Wonderland Engine, PixiJS or three.js through the sc
 - **Quality:** an autotest of about 50 checks on desktop and mobile, each with the exact fix, a
   QR code to try the preview on your phone, and an optional player test (a capped sample of players
   first, then the full launch with a fit report against the portal median), plus pre-release
-  recordings and repeatable player fit tests of any version.
+  recordings and repeatable player fit tests of unreleased versions.
 - **Insights:** funnel, 7-90 day ranges, traffic origin, load vs play crashes, custom events,
   D1/D7 audience, completion %, playtime, load times, device/version/country splits and category
   benchmarks. Player feedback with screenshots, recapped weekly by e-mail, and
