@@ -15,8 +15,33 @@ writes the listing and the cover, uploads the build and submits it for review **
 confirm**. You approve one sign-in in your browser. A person reviews every version before it goes
 live.
 
-Works with any engine that exports to the web: plain HTML5 and JavaScript, Phaser, PixiJS,
-three.js, Unity WebGL, Godot, GameMaker, Construct.
+Works with any engine that exports to the web: plain HTML5 and JavaScript, Unity WebGL, Godot 4
+and 3.5, Phaser (plugin), Defold, GDevelop and Cocos Creator, Construct 3 and GameMaker (beta),
+and PlayCanvas, Babylon.js, Wonderland Engine, PixiJS or three.js through the script tag.
+
+## What your game gets on Gamealia
+
+- **Coming from Poki or CrazyGames:** their SDK calls and engine plugins keep working through
+  drop-in compatibility layers, and the server migrates the project for you.
+- **Quality:** an autotest of about 50 checks on desktop and mobile, each with the exact fix, a
+  QR code to try the preview on your phone, and an optional player test (a capped sample of players
+  first, then the full launch with a fit report against the portal median).
+- **Insights:** funnel, 7-90 day ranges, traffic origin, load vs play crashes, custom events,
+  D1/D7 audience and completion %. Player feedback with screenshots, recapped weekly by e-mail, and
+  opt-in playtest recordings (game screen and input timeline).
+- **Store page:** cover A/B experiments, preview videos, the listing in 32 languages, brand assets
+  and "Play on Gamealia" badges.
+- **Social:** leaderboards (weekly seasons, trophies, server API), friends, parties, "Play with
+  friends", invite links, rooms and multiplayer with peer-to-peer signaling, game chat.
+- **Player data:** cloud save with a localStorage and IndexedDB mirror, shared player content, player
+  accounts with tokens your server verifies (optional per-game signing keys).
+- **Ads:** midgame and rewarded ads, ad-block detection and in-game banners on menu screens (all of
+  them show once ads are live on Gamealia).
+- **Offline play** in the installed app for the games players played.
+- **Purchases** through your own payment provider, and **game jam** pages.
+
+Everything, engine by engine: [gamealia.app/docs/features](https://gamealia.app/docs/features).
+No local setup? Publishing also works from a remote server at `https://mcp.gamealia.app/mcp`.
 
 ## Install
 
@@ -63,15 +88,19 @@ Full reference: [Publish with AI](https://gamealia.app/docs/publishing-with-ai).
 - 60% of your game's ad revenue; launch partners (first game live by December 31, 2026) get 70%
   on all their games until June 30, 2027.
 - 100% of the ads seen by players who arrive through your own link.
-- Monthly payouts once your balance passes USD 50: PayPal, Payoneer, Wise or bank transfer.
+- Once ads are live, payouts are planned monthly once your confirmed balance reaches USD 50, by PayPal,
+  Payoneer, Wise or international bank transfer.
 - To be fully transparent: ads aren't live yet (we're in the approval process to show them), so
   there are no earnings and no payouts so far.
 - No exclusivity: keep your game on Poki, CrazyGames, itch.io or your own site.
+- In-game purchases through your own payment provider are 100% yours for now; Gamealia's own
+  purchases (80% for you) are coming soon.
 
 More: [gamealia.app/developers](https://gamealia.app/developers) ·
 [Revenue and payouts](https://gamealia.app/docs/revenue-and-payouts) ·
 [Migrate from Poki](https://gamealia.app/docs/migrate-from-poki) ·
-[Migrate from CrazyGames](https://gamealia.app/docs/migrate-from-crazygames)
+[Migrate from CrazyGames](https://gamealia.app/docs/migrate-from-crazygames) ·
+[All features](https://gamealia.app/docs/features)
 
 ## Contact
 

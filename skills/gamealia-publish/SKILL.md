@@ -1,6 +1,6 @@
 ---
 name: "gamealia-publish"
-description: "Publish, upload or integrate a web game on Gamealia (HTML5, Phaser, Pixi, Three.js, Unity WebGL, Godot, Construct, GameMaker; or migrate one from CrazyGames or Poki) end to end with the Gamealia MCP tools: analyze, integrate the SDK, build, autotest, preview, playtest, listing, cover, upload, submit for review and track status. Use when the user asks to publish/upload/integrate my game to Gamealia, release a new version, fix Gamealia autotest failures or answer a Gamealia review rejection."
+description: "Publish, upload or integrate a web game on Gamealia (HTML5, Phaser, Pixi, Three.js, Unity WebGL, Godot, Defold, GDevelop, Cocos Creator, Construct, GameMaker; or migrate one from CrazyGames or Poki) end to end with the Gamealia MCP tools: analyze, integrate the SDK, build, autotest, preview, playtest, listing, cover, upload, submit for review and track status. Use when the user asks to publish/upload/integrate my game to Gamealia, release a new version, fix Gamealia autotest failures or answer a Gamealia review rejection."
 ---
 
 # Publish a game on Gamealia
@@ -34,7 +34,7 @@ Run the steps in order. Each tool result ends with `next` suggestions: follow th
      switch without a stored key is a new login: show the URL and code again, then
      `gamealia_login {wait: true}`.
 2. **Analyze.** `gamealia_analyze_project {dir}`: engine (HTML5 + framework, Unity WebGL, Godot 4 / 3.5 web,
-   GameMaker, Construct), build command, output folder, entry html, existing CrazyGames/Poki SDKs,
+   GameMaker, Construct, Cocos Creator, Defold, GDevelop, PlayCanvas, Wonderland), build command, output folder, entry html, existing CrazyGames/Poki SDKs,
    and policy findings with file and line. No game yet? `gamealia_create_project {dir, template,
    title}` (templates: vanilla, phaser, pixi, multiplayer) creates one already integrated.
    - CrazyGames or Poki SDK found: use the MCP prompt `migrate-from-crazygames` or
@@ -48,6 +48,8 @@ Run the steps in order. Each tool result ends with `next` suggestions: follow th
    mute while the ad plays), `Gamealia.ad.requestRewarded()` only for optional rewards. The
    `gamealia-sdk` skill has the full SDK reference.
    Silence all sound on `Gamealia.on("mute", ...)` and restore it on `unmute` (warning `mute_response`); keep memory under 512 MB (warning `memory`).
+   Keep the first download light and play one tap away: under 20 MB before `loadingStop()` (warning `initial_download`), play within 1 tap and 20 s (`time_to_gameplay`), PNG/JPEG under 500 KB and 4096 px (`image_compression`), and `gameplayStart()` / `gameplayStop()` alternating, never twice in a row (`gameplay_double`).
+   Load every file from the build with relative URLs (fonts, scripts, sounds: no CDN), so the game also plays offline in the installed app (warning `offline_ready`).
    **Make the game use the portal language before uploading** (required, autotest check `locale`):
    `const { locale } = await Gamealia.init(); setLanguage(pickLang(locale));
    Gamealia.on("localeChange", c => setLanguage(pickLang(c)));`, where `pickLang` falls back to the
@@ -107,10 +109,25 @@ Run the steps in order. Each tool result ends with `next` suggestions: follow th
     them): keep a changelog of what you change while you work (new content, fixes, balance or
     control changes, in plain words for players), pass it as `notes` on every update, and show it
     to the developer to confirm. The same goes for `gamealia_upload_version {submit:true}`.
+    **First release only: offer a player test.** Ask whether they want to start with one
+    (`gamealia_submit_for_review {game, playerTest: true}`): a small share of the portal's visitors
+    sees the game first (500 plays and at least 7 days, 21 days at most) while the game page and
+    their own link work as usual; then the full launch, with a fit report on the Insights page
+    (playtime, next-day return, page visits that start playing, cover CTR against the portal
+    median). The reviewer decides; updates cannot use it.
 12. **Track.** `gamealia_get_status {game}`: `live` means approved. On rejection, fix each reason
     (the result lists them with fixes), upload and submit again. Updates: a new version stays in
     review while the previous one stays live. A fix can be uploaded while a version waits for
     review: submitting it replaces the queued one.
+13. **Grow (after it is live).** Offer, one short list, what fits this game; add nothing without the
+    developer's OK: leaderboards (weekly seasons, trophies), friends, "Play with friends" and invite
+    links, cloud save (a localStorage and IndexedDB mirror, automatic for shim games), custom events and
+    completion % for Insights (funnel, traffic origin, crashes, D1/D7), player feedback recaps,
+    playtest recordings (opt-in players, screen and input timeline), in-game banners on menu and
+    level-end screens (they show once ads are live; warning `banner_layout`), a cover A/B experiment, a preview video, the developer's own link (`?ref=dev`) and the
+    "Play on Gamealia" badges. A game also on Poki or CrazyGames keeps working through the
+    compatibility shims (`gamealia_integrate_sdk` migrates it). Everything the platform offers:
+    `gamealia://docs/en-features` (https://gamealia.app/docs/features).
 
 Other tools: `gamealia_list_games`, `gamealia_list_versions`, `gamealia_get_stats`,
 `gamealia_get_earnings`, `gamealia_docs_search` (docs are also MCP resources
@@ -236,8 +253,8 @@ Use the intro below that matches the developer's language when you explain what 
 I can take your game from this folder to published on Gamealia: I check the project, add the
 Gamealia SDK, test it in a real browser (desktop and mobile), write the listing, make a cover,
 upload it and, once you confirm, send it to review. You sign in once with your browser; I never
-see your password. The code stays yours; ads come only from Gamealia and you earn money from
-them.
+see your password. The code stays yours; ads come only from Gamealia and you get a share of what
+they earn once ads are live (they are not live yet).
 
 ### es
 
@@ -245,4 +262,4 @@ Puedo llevar tu juego desde esta carpeta hasta publicado en Gamealia: reviso el 
 SDK de Gamealia, lo pruebo en un navegador real (escritorio y celular), escribo la ficha, armo una
 portada, lo subo y, cuando me confirmes, lo envío a revisión. Iniciás sesión una sola vez desde tu
 navegador; nunca veo tu contraseña. El código sigue siendo tuyo; los anuncios vienen solo de
-Gamealia y ganás dinero con ellos.
+Gamealia y te llevás una parte de lo que generen cuando estén activos (todavía no lo están).

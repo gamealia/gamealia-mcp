@@ -1,6 +1,6 @@
 ---
 name: "gamealia-sdk"
-description: "Reference for the Gamealia web games SDK (window.Gamealia): init, the portal language (locale, localeChange), loadingStop, gameplayStart/gameplayStop, happyTime, midgame and rewarded ads, players and tokens, cloud saves, multiplayer rooms, Unity/Godot plugins and the CrazyGames/Poki shims. Use when writing, reviewing or debugging game code that calls Gamealia.* or when integrating the Gamealia SDK by hand."
+description: "Reference for the Gamealia web games SDK (window.Gamealia): init, the portal language (locale, localeChange), loadingStop, gameplayStart/gameplayStop, happyTime, midgame and rewarded ads, in-game banners, players and tokens, cloud saves, multiplayer rooms, Unity/Godot plugins and the CrazyGames/Poki shims. Use when writing, reviewing or debugging game code that calls Gamealia.* or when integrating the Gamealia SDK by hand."
 ---
 
 # Gamealia SDK (`window.Gamealia`)
@@ -13,7 +13,9 @@ Load the SDK in `index.html`, before the game scripts (`gamealia_integrate_sdk` 
 
 Every call is safe outside the portal: locally it runs a mock (mock ads, a fake user, saves in
 localStorage). The full reference is the MCP resource `gamealia://docs/en-sdk-reference` (or
-`gamealia_docs_search {query}`).
+`gamealia_docs_search {query}`). What the platform offers beyond the SDK calls (engines, migration
+from other portals, autotest, Insights, feedback, cover A/B, leaderboards, friends and parties, cloud
+save, jams): `gamealia://docs/en-features`.
 
 ## Lifecycle (required)
 
@@ -27,13 +29,19 @@ Gamealia.game.gameplayStop();  // required: play stops (game over, pause menu, l
 Gamealia.game.happyTime();     // a big moment (win, record)
 ```
 
-`init()` resolves with `{ environment, locale, gameId, user, joinRoom, joinKey, device }`.
+`init()` resolves with `{ environment, locale, gameId, user, joinRoom, joinKey, device, deviceClass, country, app, os, browser }`:
+`deviceClass` is `"mobile" | "tablet" | "desktop"`, `country` an ISO 3166-1 alpha-2 code from the connection
+(coarse, `null` when unknown; only for country rules, never to identify a player), `app` `"web" | "pwa"`,
+`os` / `browser` `{ name, version }` (coarse family and major version only, e.g. `{ name: "Safari", version: "17" }`).
 
 Optional: call `Gamealia.game.setProgress(n * 100 / N)` when the player advances (level n of N; 0..100,
 shown on the player's "continue playing" row), and `Gamealia.game.setContext({ level, mode, build })` with
 up to 10 string/number/bool values for crash reports and player feedback (never player names or e-mails).
 Uncaught script errors are reported automatically (Insights: crash rates while loading and while playing);
 call `Gamealia.game.reportError(message)` for errors the game catches itself.
+Custom events for the developer's Insights: `Gamealia.game.track(category, what, action?)` (each name 1-32 of
+`[a-z0-9_-]`, counted per day, never per player); purchases through the game's own provider:
+`Gamealia.analytics.trackOrder({ provider, sku, amount, currency })` (self-reported, shown only to the developer).
 Screenshots for player feedback (only when the player opts in) are automatic from the largest canvas; a game
 without a canvas, or one that wants to pick its image, calls `Gamealia.game.onCapture(() => canvas | dataUrl | null)`.
 
@@ -75,13 +83,30 @@ const { rewarded } = await Gamealia.ad.requestRewarded();
 if (rewarded) giveExtraLife();                     // reward only when rewarded is true
 ```
 
-Both resolve `{ shown, rewarded }` and never reject. Never show ads from other networks.
+Both resolve `{ shown, rewarded, reason? }` and never reject. When no ad showed, `reason` says why: `"cap"`,
+`"noFill"`, `"adblock"`, `"off"`, `"inPlay"` (midgame during play), `"busy"`; just continue the game. A rewarded
+ad that showed restarts the midgame interval. `await Gamealia.ad.hasAdblock()` is `true` when the browser
+blocks ads (`false` if unknown): at most hide a rewarded button; never block or nag the player. Never show
+ads from other networks.
+
+Optional in-game banners: `await Gamealia.ad.requestBanner({ id, size: "320x50" })` (container `#<id>`, or
+`anchor` + `position` fractions for engines without DOM), only on menu / level-end / game-over screens, cleared
+with `Gamealia.ad.clearBanner(id)` before `gameplayStart()`. They show once ads are live on Gamealia: until then
+the result is `{ ok: false, reason: "not-live" }`, so keep the screen fine without one (see the ads doc).
+
+Mock state params for local tests (no effect on the portal): `?gamealia_user=guest` / `cancel`
+(`requestLogin()` resolves `null`), `?gamealia_token=expired` (`getToken()` returns an expired unsigned token
+the game's server must reject), `?gamealia_mute=1` (`mute` right after init), `?gamealia_adblock=1`
+(`hasAdblock()` true, ads `reason: "adblock"`), `?gamealia_instant=1` (`instantMultiplayer` true),
+`?gamealia_chat=off` (`chatOff` true, `chat.join` reason "off"), `?gamealia_consent=no` (`requestLinkConsent()`
+false); the page's `?gd<Name>=` params arrive as `init().joinParams`.
 
 ## Players
 
 - `await Gamealia.user.get()`: `{ id, username, avatarUrl }` or `null` for a guest.
 - `await Gamealia.user.getToken()`: a signed token for the game's own backend to verify, or `null` (ES256, 5 min; JWKS URL, `iss`, `aud` and `kid` are on the game's dashboard page, "Player tokens").
 - `await Gamealia.user.requestLogin()`: shows the portal sign-in. Never build a login of your own (linking an existing account on your servers with a one-time code is allowed: see the user-accounts doc).
+- `await Gamealia.user.requestLinkConsent()`: before linking the player's Gamealia account to an account on the game's own servers, ask it (portal dialog; guests sign in first): `true` = allowed, `false` = not now. The server sees the per-game player id and username, never the e-mail.
 - `Gamealia.user.onChange(cb)`. Guests must always be able to play.
 
 ## Saves
@@ -102,8 +127,11 @@ invites, room lists, Join and the key prompt. Build any subset and declare it in
 - Join code, every multiplayer game: `const { joinRoom } = await Gamealia.init()` (=
   `room.getJoinCode()`) and `Gamealia.on("roomJoin", (code, { key }) => connect(code, key))`.
 - Invites: `Gamealia.room.showInvite(code)` (sheet with the player's online friends) or
-  `await Gamealia.room.inviteLink(code)`. Friends can also invite from Gamealia once the game reports
-  a room. The invited friend gets `code` unchanged.
+  `await Gamealia.room.inviteLink(code, { level: "3" })` (optional params, at most 10, values up to 64 characters,
+  travel as `gd<Name>`; the joined game reads them in `init().joinParams`). Friends can also invite from Gamealia once
+  the game reports a room. The invited friend gets `code` unchanged.
+- "Play with friends": when `init().instantMultiplayer` is true, create a room right away and call
+  `room.showInvite(code)` (skip the menus).
 - Rooms: `Gamealia.room.publish({ code, name, players, max, inProgress, visibility, locked, lateJoin })`,
   again on every change (heartbeat every 15 s). `visibility: "public"` lists it for everyone,
   `"friends"` only for the host's friends (needs a signed-in host). Full and started rooms stay
@@ -133,6 +161,20 @@ invites, room lists, Join and the key prompt. Build any subset and declare it in
 - Test joins locally with two tabs: see "Testing with the mock" in `gamealia://docs/en-multiplayer`.
 - The autotest `multiplayer` check (warning) says what is missing, with the exact call.
 
+## Leaderboards
+
+Optional: weekly leaderboards (plus all time) with global / country / friends ranks and trophies, shown on the game page.
+The developer creates the boards in the dashboard (Leaderboards: up to 5, id `^[a-z0-9-]{1,32}$`, metric, sort, best or
+sum, min/max, cooldown). Only signed-in players have scores.
+- `await Gamealia.leaderboard.submit("main", score)` -> `{ ok, best?, rank?, reason? }`; reason "signin" (guest: show
+  "Sign in to save your score" and call `Gamealia.user.requestLogin()`), "cooldown", "range", "unknown-board",
+  "server-only" or "unavailable". Never rejects.
+- `await Gamealia.leaderboard.get("main", { scope: "global" | "country" | "friends", season: "current" | "all", limit: 1..50, around })`
+  -> `{ ok, entries: [{ rank, id, username, avatarUrl, value, isMe }], me, total, reason? }`.
+- `Gamealia.leaderboard.show("main")` opens the portal's leaderboard sheet over the game (`pause`, then `resume`).
+- Mock (localhost, `?gamealia_debug=1`): an in-memory board with fake players; sign in first with `user.requestLogin()`.
+- Authoritative scores from the developer's server: see `gamealia://docs/en-leaderboards`.
+
 ## Game chat
 
 Optional: a game's text chat can go through `Gamealia.chat` instead of its own server: every message is tied to a
@@ -142,7 +184,8 @@ numbers refused, insults masked), rate-limits it (1 per 1.5 s, 20 per minute) an
 
 - `await Gamealia.chat.join(channel)` → `{ ok, messages (last 50, 7 days), canSend, reason? }`;
   `reason: "signin"` for guests (they read; show "Sign in to chat" and call `user.requestLogin()`),
-  `"muted"`, `"unavailable"`. `chat.leave(channel)`.
+  `"muted"`, `"unavailable"`; `{ ok: false, reason: "off" }` when the player turned game chat off (`init().chatOff`):
+  hide the chat UI. `chat.leave(channel)`.
 - `await Gamealia.chat.send(channel, { text })` (max `chat.MAX_CHARS` = 200) or `{ sticker: "gg" }`
   (your own id `^[a-z0-9_-]{1,24}$`, the game translates it: quick phrases) → `{ ok, message }` or
   `{ ok: false, error }` (`signin`, `rate`, `muted`, `blocked-content`, `too-long`, ...).
@@ -153,6 +196,22 @@ numbers refused, insults masked), rate-limits it (1 per 1.5 s, 20 per minute) an
 - `chat.report(messageId)`, `chat.block(messageId)` (blocks the sender on all of Gamealia).
 - Locally (localhost, mock) it is an in-memory echo through the same filter; in preview/autotest
   `canSend` is false (`"unavailable"`). Voice chat may use the developer's own service.
+
+## Peer to peer (WebRTC signaling)
+
+Optional, for fast games of up to 8 players without a game server: `Gamealia.p2p` relays WebRTC signaling between
+the players of one room code; the game data goes player to player. Gamealia gives public STUN servers only, **no TURN
+relay**: strict NATs / corporate networks may not connect (the developer can add their own TURN server in
+`iceServers`; Gamealia does not provide one). Tell the developer this before choosing p2p over a server.
+
+- `await Gamealia.p2p.join(code)` → `{ ok, peerId, peers }` or `{ ok: false, error: "full" | "bad-room" | "unavailable" }`.
+  Peer ids = the player's per-game id (signed in) or a random guest id; one room at a time; `p2p.leave()`.
+- `const c = Gamealia.p2p.connect(peerId, { iceServers? })` → `{ pc, channel }` (JS only; both players call it for
+  every peer in `peers` and every `p2p.onPeer` join; use `channel` after `onopen`). Or raw signaling:
+  `p2p.signal(peerId, data)` (JSON <= 16 KB, 50/s) + `p2p.onSignal(({ from, data }) => ...)`.
+- `p2p.onPeer(({ peerId, state, self }) => ...)`: `self: true` = the player's own connection dropped, join again.
+- Unity/Godot: signaling calls only (`Gamealia.P2P.*` / `p2p_*`); the data channel is the engine's own WebRTC.
+- Locally the mock connects tabs of the same browser (localhost, BroadcastChannel); preview/autotest: `"unavailable"`.
 
 ## In-game purchases (store)
 
@@ -186,7 +245,66 @@ Honor `mute` / `unmute` (silence all sound, restore it): the autotest's `mute_re
   adds them. Godot 4: `var info := await Gamealia.init()`. Godot 3.5:
   `var info = yield(Gamealia.init(), "completed")`. Then show `info.locale`, call
   `Gamealia.loading_stop()`, `gameplay_start()`/`gameplay_stop()`. Do not call `window.Gamealia`
-  through `JavaScript.eval` / `JavaScriptBridge.eval` by hand.
+  through `JavaScript.eval` / `JavaScriptBridge.eval` by hand. Both wrappers also cover chat and store
+  (Unity `Gamealia.Chat.*` / `Gamealia.Store.*`, Godot `chat_*` / `store_*`), the ad reason
+  (Unity `Ad.RequestMidgameResult` / `RequestRewardedResult`, Godot `reason` in the ad result),
+  `has_adblock()` / `Ad.HasAdblock`, `device_class` / `country` / `os_name` / `browser_name` (Unity `DeviceClass` /
+  `Country` / `Os` / `Browser`) and in-game banners (Unity `Ad.RequestBanner` / `RequestResponsiveBanner` /
+  `ClearBanner` + event `Ad.OnBanner`, Godot `request_banner` / `request_responsive_banner` / `clear_banner` + signal
+  `banner_state`; they show once ads are live).
+- **Phaser 3:** load `https://gamealia.app/sdk/phaser-plugin.js` after the SDK tag and add
+  `plugins: { global: [{ key: "Gamealia", plugin: window.GamealiaPlugin, start: true, data: { loadingScene: "Boot", gameplayScenes: ["Game"] } }] }`
+  to the game config: it calls init, loadingStop and gameplayStart/Stop from the scene events and
+  handles pause, mute and ads. In scenes: `const gml = this.plugins.get("Gamealia")`, `await gml.ready`,
+  `gml.locale`, `gml.on("localeChange", cb)`, `await gml.midgame()`, `(await gml.rewarded()).rewarded`,
+  `gml.sdk` for the rest. `gamealia new <dir> --template phaser` starts from it.
+- **Construct 3** (beta: addon validated against Construct's official formats, not verified with a real export): the Gamealia addon
+  (https://gamealia.app/downloads/gamealia.c3addon; Menu > View > Addon manager > Install new addon), a
+  single global object "Gamealia". Init and Loading stop are automatic; in events add Gamealia > Gameplay
+  start / Gameplay stop, Request midgame ad, Request rewarded ad (reward in On rewarded ad completed),
+  `Gamealia.Locale` + On locale changed, Load data / Set data / `Gamealia.Data(key)`. Works with "Use
+  worker" on. Docs: /docs/construct.
+- **GameMaker** (beta: package validated against GameMaker's official formats, not verified with a real export; HTML5 / GX.games targets): the Gamealia extension
+  (https://gamealia.app/downloads/gamealia.yymps; Tools > Import Local Package). Put the persistent
+  obj_gamealia in the first room (it calls `gamealia_init()`, `gamealia_loading_stop()` and mutes with
+  `audio_master_gain`). In GML: `gamealia_gameplay_start()` / `gamealia_gameplay_stop()`,
+  `gamealia_ad_midgame()`, `gamealia_ad_rewarded()`; results arrive in the Async - Social event
+  (`async_load[? "type"] == "gamealia_ad"`, reward only when `async_load[? "rewarded"] == 1`);
+  `gamealia_locale()` + the `gamealia_locale_change` event; `gamealia_data_load()` / `gamealia_data_set*` /
+  `gamealia_data_get(key)`. Docs: /docs/gamemaker.
+- **Cocos Creator 3.x** (verified with a real 3.4.2 web-mobile build; editor builds and 3.6+ not verified yet): `gamealia init` copies `assets/gamealia/`
+  (Gamealia.ts + GamealiaBootstrap.ts; also https://gamealia.app/downloads/gamealia-cocos.zip). Add the
+  GamealiaBootstrap component to a root node of the first scene (init, loadingStop, pause and AudioSource
+  mute are automatic). In scripts: `import { Gamealia } from "./gamealia/Gamealia"`,
+  `Gamealia.game.gameplayStart()/gameplayStop()`, `await Gamealia.ad.requestMidgame()`,
+  `(await Gamealia.ad.requestRewarded()).rewarded`, `(await Gamealia.init()).locale` +
+  `Gamealia.events.on("localeChange", cb)`; chat/store on `Gamealia.sdk`. Docs: /docs/cocos-creator.
+- **Defold**: the Gamealia library, a dependency zip
+  (`dependencies#N = https://gamealia.app/downloads/gamealia-defold.zip` in game.project [project]; `gamealia
+  init --write` adds it; then Project > Fetch Libraries). Lua: `local gamealia = require("gamealia.gamealia")`,
+  `gamealia.init(function(self, info, err) ... end)` (calls loading_stop), `gamealia.gameplay_start()` /
+  `gameplay_stop()`, `gamealia.request_midgame(cb)`, `gamealia.request_rewarded(function(self, r) if r.rewarded
+  then ... end end)`, `gamealia.locale()` + `gamealia.set_listener(function(self, event, data) end)` for
+  `locale_change`, `pause`, `resume`, `mute`, ...; `data_load(cb)` / `data_get(key)` / `data_set(key, v)`. No native
+  extension, no custom HTML template; the "master" sound group is muted for you. Docs: /docs/defold.
+- **GDevelop** (verified with a real HTML5 export, GDevelop 5.6.269): the Gamealia extension
+  (https://gamealia.app/downloads/Gamealia.json; Project manager > Extensions > Import extension). Init and
+  Loading finished are automatic; in events add Gamealia > Gameplay started / Gameplay stopped, Show midgame ad,
+  Show rewarded ad (reward under the condition Rewarded ad was completed), `Gamealia::Locale()` + Locale changed,
+  Load saved values / Save value / `Gamealia::SavedValue(key)`. Pause and mute are automatic. Docs: /docs/gdevelop.
+- **Other engines** (script tag in the exported or template `index.html`, then `window.Gamealia` from
+  the engine's JavaScript):
+
+  | Engine | Where the SDK tag goes | Loading done |
+  |---|---|---|
+  | Construct 3 (without the addon) | exported `index.html` | JS script "On start of layout" |
+  | GameMaker (HTML5, without the extension) | custom `index.html` or the exported one | JS extension function |
+  | Cocos Creator (without the package) | `build-templates/web-mobile/index.ejs` | startup component |
+  | PlayCanvas | Settings → External Scripts | script `initialize()` |
+  | Babylon.js, PixiJS, three.js | your `index.html` | after assets load (`scene.executeWhenReady`) |
+  | Wonderland Engine | project `index.html` template | `engine.onLoadingScreenEnd` |
+
+  Details: https://gamealia.app/docs/other-engines.
 - **CrazyGames SDK:** load `https://gamealia.app/sdk/crazygames.js` instead of the CrazyGames
   script; `CrazyGames.SDK` calls keep working.
 - **Poki SDK:** load `https://gamealia.app/sdk/poki.js` instead of the Poki script; `PokiSDK`
@@ -207,5 +325,10 @@ Keep a short changelog of what you change in the game (new content, fixes, balan
 changes). Submitting an update to a game that is already live requires it as release notes
 (`notes`, at least 10 characters, in `gamealia_submit_for_review` or `gamealia_upload_version
 {submit:true}`; `--notes` in the CLI); the developer confirms it before you submit.
+
+A **first release** can start with a **player test** (`playerTest: true` in `gamealia_submit_for_review`, or
+**Start with a player test** in the dashboard): a capped sample of the portal's visitors sees the game before
+the full launch (500 plays and at least 7 days, 21 days at most) and the developer gets a fit report on the
+Insights page. Ask the developer; the reviewer decides. Updates cannot use it.
 
 Talk to the developer in their language; keep code and API names as they are.
