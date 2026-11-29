@@ -216,7 +216,11 @@ also pass their own TURN server in `iceServers`). Unity: `Gamealia.P2P.GetIceSer
   every peer in `peers` and every `p2p.onPeer` join; use `channel` after `onopen`). Or raw signaling:
   `p2p.signal(peerId, data)` (JSON <= 16 KB, 50/s) + `p2p.onSignal(({ from, data }) => ...)`.
 - `p2p.onPeer(({ peerId, state, self }) => ...)`: `self: true` = the player's own connection dropped, join again.
-- Unity/Godot: signaling calls only (`Gamealia.P2P.*` / `p2p_*`); the data channel is the engine's own WebRTC.
+- Unity/Godot: signaling, lobbies (Unity `P2P.Join(code, P2PJoinOptions.CreateLobby(...))`, `P2P.Lobbies`, `PlayerCounts`,
+  `UpdateLobby`, `OnP2PLobby`, `OnP2PRejoin`; Godot `p2p_join(code, {lobby, rejoin})`, `p2p_lobbies`, `p2p_player_counts`,
+  `p2p_update_lobby`, `p2p_lobby_changed`, `p2p_rejoined`) and stats of a `p2p.connect` connection (`P2P.Stats` /
+  `p2p_stats`); the data channel is the engine's own WebRTC, or in Godot the SDK's `p2p_connect` (auto-reconnect,
+  `p2p_send` / `p2p_message`).
 - Locally the mock connects tabs of the same browser (localhost, BroadcastChannel); preview/autotest: `"unavailable"`.
 
 ## In-game purchases (store)
