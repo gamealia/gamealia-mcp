@@ -126,7 +126,9 @@ Run the steps in order. Each tool result ends with `next` suggestions: follow th
     playtest recordings (opt-in players, screen and input timeline), in-game banners on menu and
     level-end screens (they show once ads are live; warning `banner_layout`), a cover A/B experiment, a preview video, a portrait cover and
     portrait clip for portrait games, suspicious score flagging on leaderboards, pre-release recordings or a repeatable
-    player fit test before an update (Insights page; compare two versions), category benchmarks on the Insights page,
+    player fit test before an update (Insights page; compare two versions; tests run alongside review and never hold up
+    publishing; a new account's tests get a quick check by the Gamealia team first, starting on their own within 12 hours),
+    category benchmarks on the Insights page,
     the developer's own link (`?ref=dev`) and the
     "Play on Gamealia" badges. Guides worth pointing to: https://gamealia.app/docs/onboarding,
     /docs/engagement, /docs/cover-design, /docs/localization, /docs/reading-results, /docs/choosing-an-engine. A game also on Poki or CrazyGames keeps working through the
