@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "gamealia",
-  "version": "0.1.105",
+  "version": "0.1.106",
   "description": "Publish web games (HTML5, Unity, Godot, Phaser, Defold, Construct, GameMaker, Cocos, GDevelop) to Gamealia from your AI assistant: integrate the SDK or migrate from Poki/CrazyGames, run the portal's autotest locally, upload, translate the listing into 32 languages and submit for review; then leaderboards, friends, cloud save, cover A/B tests and insights.",
   "author": { "name": "Gamealia", "email": "hello@gamealia.app", "url": "https://gamealia.app" },
   "homepage": "https://gamealia.app/developers",

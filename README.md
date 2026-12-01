@@ -87,6 +87,16 @@ Ready-made skills and configs for each assistant:
 
 Full reference: [Publish with AI](https://gamealia.app/docs/publishing-with-ai).
 
+## Store listings (Android, iOS, Steam, consoles, VR and more)
+
+A game that lives in other stores (Google Play, the App Store, Steam, the Epic Games Store, GOG,
+itch.io, the Microsoft Store, PlayStation, Xbox, Nintendo eShop, Meta Quest and other known stores)
+can get a free showcase page on Gamealia with links to those stores: `gamealia_create_game` with
+`kind: "store"` and `storeLinks` keyed by store id (`{ android, ios, steam, epic, ... }`). No build, no
+upload, no autotest and no revenue share; every change is reviewed by a person. The accepted stores and
+link formats are in the `store-listings` docs page. If the game also has a web version or demo, publish
+it as a web game too.
+
 ## The deal for developers
 
 - 60% of your game's ad revenue; launch partners (first game live by December 31, 2026) get 70%
