@@ -153,7 +153,7 @@ Gamealia, with ads revenue share).
 2. `gamealia_create_game` with `kind: "store"` (`"mobile"` is the same), `slug`, `title`,
    `description`, `tags` and `storeLinks` keyed by store id (`android`, `ios`, `amazon`, `huawei`,
    `samsung`, `xiaomi`, `taptap`, `netflix`, `steam`, `epic`, `gog`, `itch`, `microsoft`, `humble`, `mac`,
-   `gamejolt`, `playstation`, `xbox`, `nintendo`, `quest`, `roblox`; any non-empty set; Apple Arcade and
+   `gamejolt`, `payhip`, `playstation`, `xbox`, `nintendo`, `quest`, `roblox`; any non-empty set; Apple Arcade and
    tvOS games use `ios`). Only the official https game pages are accepted,
    for example `https://play.google.com/store/apps/details?id=<package>`,
    `https://apps.apple.com/<country>/app/<name>/id<number>` or
