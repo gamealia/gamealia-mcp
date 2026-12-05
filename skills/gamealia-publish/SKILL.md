@@ -103,6 +103,13 @@ Run the steps in order. Each tool result ends with `next` suggestions: follow th
    images stay until it is approved, and the tool result says so. Tell the developer.
 10. **Upload.** `gamealia_upload_version {dir, game}`: zips the build, uploads it and waits for the
     server autotest. Read the report; fix and upload again if it fails.
+    The build is already online and there is no local folder (a .zip in a GitHub release, the
+    developer's own itch.io HTML5 page)? `gamealia_import_version {game, url}` makes Gamealia download
+    it instead (an itch.io page must show the account's code in its description: the error gives the
+    code, ask the developer to add it). Only import the developer's own games, never other portals'
+    pages. Developers who prefer to do it by hand: the one-page **Submit a game** form in the developer
+    portal (build + title + short description + category at once), `gamealia push <dir> <slug>` in the
+    terminal (also `npx -y gamealia-mcp push <dir> <slug>`), or the REST API (docs: upload-api).
 11. **Submit, only after the developer confirms.** Show them the result and ask. Then
     `gamealia_submit_for_review {game, notes}` with short release notes. **Updates to a game that
     is already live require `notes`** (at least 10 characters; the submit is refused without
