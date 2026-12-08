@@ -112,6 +112,7 @@ false); the page's `?gd<Name>=` params arrive as `init().joinParams`.
 - `await Gamealia.user.requestLogin()`: shows the portal sign-in. Never build a login of your own (linking an existing account on your servers with a one-time code is allowed: see the user-accounts doc).
 - `await Gamealia.user.requestLinkConsent()`: before linking the player's Gamealia account to an account on the game's own servers, ask it (portal dialog; guests sign in first): `true` = allowed, `false` = not now. The server sees the per-game player id and username, never the e-mail.
 - `Gamealia.user.onChange(cb)`. Guests must always be able to play.
+- No backend of your own? A hosted game backend such as IndieStack (https://indiestackapp.com: player accounts, scores, leaderboards) is an option: keep its login optional (guests must still play) and declare its API host in `backendHosts`. Leaderboards alone need no backend (`Gamealia.leaderboard`, below).
 
 ## Saves
 
