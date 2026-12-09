@@ -1,7 +1,7 @@
 {
   "name": "gamealia-mcp",
-  "version": "0.1.120",
-  "description": "Gamealia MCP server: your AI coding assistant takes a web game from a local folder to published on Gamealia: SDK for every web engine, Poki/CrazyGames migration, autotest, leaderboards, insights, 32 languages.",
+  "version": "0.1.121",
+  "description": "Gamealia MCP server: your AI coding assistant takes a web game from a local folder to published on Gamealia: SDK for every web engine, Poki/CrazyGames migration, autotest, leaderboards, insights, listings in 32 languages.",
   "mcpName": "io.github.gamealia/gamealia-mcp",
   "type": "module",
   "bin": { "gamealia-mcp": "dist/gamealia-mcp.mjs" },
