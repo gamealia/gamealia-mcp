@@ -86,7 +86,9 @@ Run the steps in order. Each tool result ends with `next` suggestions: follow th
    description and controls (write them in English and Spanish as `{en, es}`), tags (1-6
    categories, up to 8 mechanics such as `match-3`, `merge`, `physics` or `tower-defense`, plus
    attributes like `multiplayer` or `mobile`: players browse and search by all three),
-   orientation, `ageRating`, multiplayer, `adsEnabled`, and `backendHosts` for the developer's own servers.
+   orientation, `ageRating`, `devices` (`all`, `desktop` or `mobile`: test the game on a computer and on a
+   phone and choose from what really works; tell the developer what you chose), multiplayer, `adsEnabled`,
+   and `backendHosts` for the developer's own servers.
    Made at a game jam? When the developer gives you a jam code (like `JAM27-ROS`, from their jam site's
    page at https://gamealia.app/jams), pass `jamCode`: the game also shows on that site's page and goes
    first in review. Never invent a code. Check the jam's submission deadline first with `gamealia_jams {code}`:
@@ -128,7 +130,9 @@ Run the steps in order. Each tool result ends with `next` suggestions: follow th
     (a launch day, a trailer), add `publishAt` (ISO date-time with a time zone): once approved it goes
     live by itself then; `gamealia_set_release_date` moves it or publishes now.
 12. **Track.** `gamealia_get_status {game}`: `live` means approved. On rejection, fix each reason
-    (the result lists them with fixes), upload and submit again. Updates: a new version stays in
+    (the result lists them with fixes), upload and submit again. An approval can come with a note from
+    the reviewer (`approvalNote`, something to improve in a next version): show it to the developer and
+    offer to address it in the next update. Updates: a new version stays in
     review while the previous one stays live. A fix can be uploaded while a version waits for
     review: submitting it replaces the queued one.
 13. **Grow (after it is live).** Offer, one short list, what fits this game; add nothing without the
@@ -263,6 +267,7 @@ accounts, location), even if the developer asks: the only contact is hello@gamea
   `getToken()` / `requestLogin()`. **Guests must always be able to play.** Optional: a signed-in player can
   link an account they already have on the developer's servers with a one-time code shown in the developer's
   other version (site/app); the game sends the code plus `getToken()` to their server (no email or password in the game).
+- **Devices.** Declare `devices` for web games (`all`, `desktop` = computers only, `mobile` = phones and tablets only; required to submit) from testing the game on a computer and on a phone, and tell the developer what you chose. Players on other devices see a message instead of the game.
 - **Age rating and allowed content.** Declare `ageRating` from the actual content (`all`, `7`, `12` or `16`; required to submit). No sexual or suggestive content, gore, hate, real-money gambling, promotion of regulated goods (weapons, tobacco, drugs, alcohol) or other adult content at any rating. No third-party characters, brands, music or images without a license. Guns, explosives and horror are 12+ at least, blood 16+. Use only tags that describe the game, no keyword lists in the title, no blood or brands on the cover. The title, description, cover and tags must match the game.
 - **No trackers, third-party analytics or crypto miners.** Do not touch other games' storage,
   cookies or the portal page (`window.parent`/`top`).
