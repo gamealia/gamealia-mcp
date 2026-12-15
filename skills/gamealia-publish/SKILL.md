@@ -89,7 +89,10 @@ Run the steps in order. Each tool result ends with `next` suggestions: follow th
    orientation, `ageRating`, multiplayer, `adsEnabled`, and `backendHosts` for the developer's own servers.
    Made at a game jam? When the developer gives you a jam code (like `JAM27-ROS`, from their jam site's
    page at https://gamealia.app/jams), pass `jamCode`: the game also shows on that site's page and goes
-   first in review. Never invent a code.
+   first in review. Never invent a code. Check the jam's submission deadline first with `gamealia_jams {code}`:
+   after it the code no longer adds new games (the error says when), and the version judged is the last one
+   submitted before the deadline, so submit in time. `gamealia_jams {game}` later shows the entry's ranks, the
+   judges' private feedback and its certificates.
    Set `multiplayer: {min, max, features}` for any game with rooms, with the features the code really
    supports (`invites`, `publicRooms`, `friendsRooms`, `lockedRooms`, `lateJoin`): they turn on friend
    invites, the room lists, the key prompt and Join on the portal. The rooms stay on the developer's
@@ -121,7 +124,9 @@ Run the steps in order. Each tool result ends with `next` suggestions: follow th
     sees the game first (500 plays and at least 7 days, 21 days at most) while the game page and
     their own link work as usual; then the full launch, with a fit report on the Insights page
     (playtime, next-day return, page visits that start playing, cover CTR against the portal
-    median). The reviewer decides; updates cannot use it.
+    median). The reviewer decides; updates cannot use it. If the developer wants a **release date**
+    (a launch day, a trailer), add `publishAt` (ISO date-time with a time zone): once approved it goes
+    live by itself then; `gamealia_set_release_date` moves it or publishes now.
 12. **Track.** `gamealia_get_status {game}`: `live` means approved. On rejection, fix each reason
     (the result lists them with fixes), upload and submit again. Updates: a new version stays in
     review while the previous one stays live. A fix can be uploaded while a version waits for
@@ -135,7 +140,19 @@ Run the steps in order. Each tool result ends with `next` suggestions: follow th
     portrait clip for portrait games, suspicious score flagging on leaderboards, pre-release recordings or a repeatable
     player fit test before an update (Insights page; compare two versions; tests run alongside review and never hold up
     publishing; a new account's tests get a quick check by the Gamealia team first, starting on their own within 12 hours),
-    category benchmarks on the Insights page,
+    category benchmarks on the Insights page, a "More from us" screen with `Gamealia.game.getOtherGames()` once they
+    have two or more games, `Gamealia.serverTime()` for daily rewards, limiting the game to some countries
+    (`gamealia_update_listing {geo}`, only when they need it), achievements (`gamealia_achievements`, then
+    `Gamealia.achievements.unlock(key)` in the game), remote config for values they want to tune without a new
+    version, and A/B tests of them (`gamealia_remote_config`, then `Gamealia.config.get(key, fallback)` in the game), devlogs: news posts on the game page that reach the game's
+    followers (`gamealia_devlogs {game, post: {title, body}}` only when the developer asks; or
+    `settings: {releaseNotesDevlog: true}` to post each approved update's release notes), player comments on the
+    game page (they moderate and reply on the game's Community page in the dashboard), up to 5 playtest questions
+    players answer after a recorded playtest or a pre-release test, and optionally regular players after some minutes
+    of play (`gamealia_playtest_questions {game, set: {questions: [{type: "scale"|"choice"|"text", q, options?}]}}`;
+    answers come back summarized; never asked during gameplay), a printable pitch report for investors, publishers
+    or grant juries (`gamealia_pitch_report {game, pitch, team, link: true}` only when the developer asks; it shows
+    play, retention and test numbers with their sample sizes and never revenue),
     the developer's own link (`?ref=dev`) and the
     "Play on Gamealia" badges. Guides worth pointing to: https://gamealia.app/docs/onboarding,
     /docs/engagement, /docs/cover-design, /docs/localization, /docs/reading-results, /docs/choosing-an-engine. A game also on Poki or CrazyGames keeps working through the

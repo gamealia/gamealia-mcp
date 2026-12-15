@@ -14,7 +14,7 @@ Load the SDK in `index.html`, before the game scripts (`gamealia_integrate_sdk` 
 Every call is safe outside the portal: locally it runs a mock (mock ads, a fake user, saves in
 localStorage). The full reference is the MCP resource `gamealia://docs/en-sdk-reference` (or
 `gamealia_docs_search {query}`). What the platform offers beyond the SDK calls (engines, migration
-from other portals, autotest, Insights, feedback, cover A/B, leaderboards, friends and parties, cloud
+from other portals, autotest, Insights, feedback, cover A/B, remote config and A/B tests, leaderboards, achievements, friends and parties, cloud
 save, jams): `gamealia://docs/en-features`.
 
 ## Lifecycle (required)
@@ -32,6 +32,12 @@ Gamealia.game.happyTime();     // a big moment (win, record); optional intensity
 Optional: `Gamealia.game.loadingProgress(percent)` (0..100 while loading), `Gamealia.game.movePill({ topPercent, topPx })`
 (moves the portal's exit-fullscreen button off your UI), `await Gamealia.openExternalLink(url)` (opens an http(s) link in a new
 tab; never `window.open`). `init().offline` is `true` in the installed app's offline copy (guest, no ads, no online features).
+
+Daily rewards, streaks and timed events: `const now = await Gamealia.serverTime()` (ms, the server's clock, cached
+offset; never trust `Date.now()` for them: players move the device clock). "More from this developer":
+`await Gamealia.game.getOtherGames()` lists the developer's other live games (`{ slug, title, coverUrl, thumbUrl, url }`,
+title in the player's language; `[]` off Gamealia, two samples in local runs) and `Gamealia.game.openGame(slug)` opens
+one on the portal from a button press (never `openExternalLink(url)` for them).
 
 `init()` resolves with `{ environment, locale, gameId, user, joinRoom, joinKey, device, deviceClass, country, app, os, browser }`:
 `deviceClass` is `"mobile" | "tablet" | "desktop"`, `country` an ISO 3166-1 alpha-2 code from the connection
@@ -179,6 +185,53 @@ sum, min/max, cooldown). Only signed-in players have scores.
 - `Gamealia.leaderboard.show("main")` opens the portal's leaderboard sheet over the game (`pause`, then `resume`).
 - Mock (localhost, `?gamealia_debug=1`): an in-memory board with fake players; sign in first with `user.requestLogin()`.
 - Authoritative scores from the developer's server: see `gamealia://docs/en-leaderboards`.
+
+## Achievements
+
+Optional, only when the developer wants them: up to 100 per game, shown on the game page with the share of players who
+unlocked each, a toast over the game, and the player's account. Create them with `gamealia_achievements {game, set:
+[{key, name, description, points, target?, hidden?, serverOnly?}]}` (English texts; the other 31 languages are
+machine-translated) or in the dashboard (Achievements; icons there or with `iconPath`). Guests can unlock too (kept on
+their device, moved into their account on sign-in), so never ask them to sign in first.
+- `await Gamealia.achievements.unlock("first-win")` -> `{ ok, unlocked, achievement?, reason? }`; `unlocked` is true only
+  the first time; reason "unknown-achievement", "server-only", "cooldown" (60 calls/min) or "unavailable". Never rejects.
+- `await Gamealia.achievements.progress("coins_100", totalCoins)` for incremental ones: the progress so far (not an
+  increment); it unlocks at the target set in the dashboard. Call it at sensible moments, not every frame.
+- `await Gamealia.achievements.list()` -> `{ ok, achievements: [{ key, name, description, iconUrl, points, hidden, target,
+  unlocked, unlockedAt, progress, percent }] }` for the game's own achievements screen.
+- `Gamealia.achievements.onUnlock((a) => ...)`: the game's own celebration (the portal already shows a toast).
+- Mock: every key exists. Unity: `Gamealia.Achievements.Unlock/Progress/List`, event `Achievements.OnUnlock`. Godot:
+  `achievement_unlock`, `achievement_progress`, `achievements_list`, signal `achievement_unlocked`.
+- Achievements that must not be faked: `serverOnly` plus the server API, see `gamealia://docs/en-achievements`.
+
+## Remote config and A/B tests
+
+Optional, only when the developer wants to tune values without a new version (difficulty, prices in game coins, lives,
+a seasonal theme). Values are public: never secrets. Set them with `gamealia_remote_config {game, set: [{key, type
+string|number|bool|json, value, rules?}]}` or in the dashboard (Remote config); rules target countries, devices
+(mobile, tablet, desktop), portal locales and new or returning players.
+- In the game, after `await Gamealia.init()`: `const speed = Gamealia.config.get("speed", 1)`. Synchronous; the fallback
+  is used when the key is missing, holds another type, or there is no remote config (older portal, autotest), so the
+  game must work with the fallbacks alone. Always pass a fallback of the right type.
+- `Gamealia.config.getAll()`; `Gamealia.config.onChange((values) => ...)` only if the game can apply new values live.
+- A/B tests: `gamealia_remote_config {game, start: {name, variants: [{name: "A", weight: 50}, {name: "B", weight: 50,
+  values: {speed: 1.5}}]}}` (first variant = control, no values; 2 running at most); results with `{game, results:
+  experimentId}`; the developer picks the winner (`apply`). The variant's values come through `config.get`;
+  `Gamealia.config.variant(experimentId)` only when the code must know the variant.
+- Local test: `?gamealia_config=<URL-encoded JSON>` and `?gamealia_variant=<experimentId>:<name>`. Unity:
+  `Gamealia.Config.GetNumber/GetString/GetBool/GetJson/Variant`, event `Config.OnChange`. Godot: `config_get`,
+  `config_get_all`, `config_variant`, signal `config_changed`. Docs: `gamealia://docs/en-remote-config`.
+
+## Community: comments, followers, devlogs
+
+No game code: players comment on the game page and follow the game or the developer. The developer replies (marked
+"Developer"), pins, hides or turns comments off on the game's Community page in the dashboard, or with
+`gamealia_devlogs {game, settings: {commentsOff}}`. Devlogs are posts in the "Updates" section of the game page with an
+RSS feed; followers get a notification. Post one only when the developer asks: `gamealia_devlogs {game, post: {title,
+body (Markdown), imagePath?}}` (no game = studio post on their developer page); show them the text first. Published at
+once when the account already has an approved game (else after a quick review; images always after a review). After an
+approved update, offer `settings: {releaseNotesDevlog: true}` so the release notes become a devlog automatically.
+`comments: true` lists the latest comments to summarize what players say. See `gamealia://docs/en-community`.
 
 ## Game chat
 
@@ -349,5 +402,12 @@ A **first release** can start with a **player test** (`playerTest: true` in `gam
 **Start with a player test** in the dashboard): a capped sample of the portal's visitors sees the game before
 the full launch (500 plays and at least 7 days, 21 days at most) and the developer gets a fit report on the
 Insights page. Ask the developer; the reviewer decides. Updates cannot use it.
+
+A **release date** (only when the developer asks): `publishAt: "2027-01-15T18:00:00Z"` in `gamealia_submit_for_review`
+(1 minute to 1 year ahead). Once approved the version is `scheduled` and goes live by itself at that time;
+`gamealia_set_release_date {game, publishAt | null | publishNow: true}` moves it, removes it or publishes now.
+**Countries** (only when the developer asks, e.g. licensing): `gamealia_update_listing {game, geo: {mode: "allow" | "block",
+countries: ["US", ...]}}` (`geo: null` = everywhere); applies at once, no review. Metric-drop alerts (plays, day-1 return,
+errors, load failures) reach the developer by themselves (notification, push, e-mail; off in Notifications).
 
 Talk to the developer in their language; keep code and API names as they are.

@@ -8,12 +8,12 @@
     "url": "https://github.com/gamealia/gamealia-mcp",
     "source": "github"
   },
-  "version": "0.1.123",
+  "version": "0.1.130",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "gamealia-mcp",
-      "version": "0.1.123",
+      "version": "0.1.130",
       "transport": {
         "type": "stdio"
       }
