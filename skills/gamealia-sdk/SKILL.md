@@ -52,6 +52,15 @@ call `Gamealia.game.reportError(message)` for errors the game catches itself.
 Custom events for the developer's Insights: `Gamealia.game.track(category, what, action?)` (each name 1-32 of
 `[a-z0-9_-]`, counted per day, never per player); purchases through the game's own provider:
 `Gamealia.analytics.trackOrder({ provider, sku, amount, currency, status })` (status `new|done|canceled`, only `done` or no status counts as a purchase; self-reported, shown only to the developer).
+Standard progression calls (level funnel, tutorial and offer rates in Insights; a jam can require the level and tutorial
+ones, "investor metrics"): `Gamealia.game.levelStart(id)` when a level starts and `Gamealia.game.levelEnd(id, "complete" | "fail" | "quit", { score? })`
+when it ends (id: a number or 1-32 of `[a-z0-9_.:-]`; endless games: `levelStart("run")` / `levelEnd("run", "fail")` per attempt);
+`Gamealia.game.tutorialStart()` / `Gamealia.game.tutorialEnd({ skipped? })` around the tutorial (no tutorial: set `noTutorial: true`
+in the listing); `Gamealia.game.offer("rewarded" | "purchase", "shown" | "accepted" | "declined", { placement?, sku?, price?, currency? })`
+for monetization intent (no money counted). Add the level and tutorial calls to every game: they cost nothing and they are required
+when the game joins a jam that asks for investor metrics (the autotest then fails without `levelStart` and `submit_for_review` answers
+`investor-metrics-required`). Unity `Gamealia.Game.LevelStart/LevelEnd/TutorialStart/TutorialEnd/Offer`, Godot `level_start`,
+`level_end`, `tutorial_start`, `tutorial_end`, `offer`.
 Screenshots for player feedback (only when the player opts in) are automatic from the largest canvas; a game
 without a canvas, or one that wants to pick its image, calls `Gamealia.game.onCapture(() => canvas | dataUrl | null)`.
 

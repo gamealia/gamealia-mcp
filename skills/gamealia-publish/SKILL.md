@@ -95,6 +95,12 @@ Run the steps in order. Each tool result ends with `next` suggestions: follow th
    after it the code no longer adds new games (the error says when), and the version judged is the last one
    submitted before the deadline, so submit in time. `gamealia_jams {game}` later shows the entry's ranks, the
    judges' private feedback and its certificates.
+   Some jams require **investor metrics**: then the game must call `Gamealia.game.levelStart(id)` /
+   `levelEnd(id, result)` (endless games: `"run"` per attempt) and `tutorialStart()` / `tutorialEnd({ skipped })`
+   (or set `noTutorial: true` when it has no tutorial); the autotest fails without `levelStart` and submitting
+   answers `investor-metrics-required`. Add these calls to every game anyway (level funnel in Insights). Ask the
+   developer whether to share the game's investor metrics with the jam's organizers and pass their answer as
+   `shareJamMetrics`; never decide it for them.
    Set `multiplayer: {min, max, features}` for any game with rooms, with the features the code really
    supports (`invites`, `publicRooms`, `friendsRooms`, `lockedRooms`, `lateJoin`): they turn on friend
    invites, the room lists, the key prompt and Join on the portal. The rooms stay on the developer's
