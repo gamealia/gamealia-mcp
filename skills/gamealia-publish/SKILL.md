@@ -89,6 +89,10 @@ Run the steps in order. Each tool result ends with `next` suggestions: follow th
    orientation, `ageRating`, `devices` (`all`, `desktop` or `mobile`: test the game on a computer and on a
    phone and choose from what really works; tell the developer what you chose), multiplayer, `adsEnabled`,
    and `backendHosts` for the developer's own servers.
+   Write a real description from playing the game (what it is about, how a round goes, what makes it
+   different, a tip): search engines index a language of the game page, and it shows display ads there,
+   only when that language has at least 500 characters of description + controls written (or approved)
+   by the developer, or a Gamealia guide. Machine-translated languages are not indexed.
    Made at a game jam? When the developer gives you a jam code (like `JAM27-ROS`, from their jam site's
    page at https://gamealia.app/jams), pass `jamCode`: the game also shows on that site's page and goes
    first in review. Never invent a code. Check the jam's submission deadline first with `gamealia_jams {code}`:
@@ -179,7 +183,8 @@ When the developer's game is in other stores (Google Play, the App Store, Steam,
 Store, GOG, itch.io, the Microsoft Store, PlayStation, Xbox, Nintendo eShop, Meta Quest and other
 known stores), list it for free on Gamealia as a **store listing** (a showcase page with links to the stores) instead
 of the web workflow. There is no build, no upload, no autotest and no SDK. Store listings have no
-revenue share: their pages may show Gamealia's own ads, which are not shared. If the game also has
+revenue share and no ads, and search engines index them only once the Gamealia team confirms the
+description is original (written for Gamealia, not pasted from the store page). If the game also has
 a web version or a playable demo, suggest publishing it as a web game too (played right on
 Gamealia, with ads revenue share).
 
