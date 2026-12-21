@@ -167,8 +167,9 @@ Run the steps in order. Each tool result ends with `next` suggestions: follow th
     answers come back summarized; never asked during gameplay), a printable pitch report for investors, publishers
     or grant juries (`gamealia_pitch_report {game, pitch, team, link: true}` only when the developer asks; it shows
     play, retention and test numbers with their sample sizes and never revenue),
-    the developer's own link (`?ref=dev`) and the
-    "Play on Gamealia" badges. Guides worth pointing to: https://gamealia.app/docs/onboarding,
+    the developer's own link (`?ref=dev`; `gamealia_get_status` shows it for a live game) with the dashboard's
+    Share page (`/developers/games/<id>/share`: ready-made posts, social-size images, a QR code, the
+    "Play on Gamealia" badge and how many players arrived through the link); suggest posting it with a short clip. Guides worth pointing to: https://gamealia.app/docs/onboarding,
     /docs/engagement, /docs/cover-design, /docs/localization, /docs/reading-results, /docs/choosing-an-engine. A game also on Poki or CrazyGames keeps working through the
     compatibility shims (`gamealia_integrate_sdk` migrates it). Everything the platform offers:
     `gamealia://docs/en-features` (https://gamealia.app/docs/features).
@@ -251,7 +252,7 @@ do not rely on Gamealia's machine translation.
 ## Revenue (what to tell the developer)
 
 - 60% of the game's ad revenue; 100% of the ads seen by players who arrive through the developer's own link
-  `https://gamealia.app/game/<slug>?ref=dev` (dashboard: "Copy your link"), for the rest of that visit.
+  `https://gamealia.app/game/<slug>?ref=dev` (dashboard: "Copy your link", or the game's Share page), for the rest of that visit.
 - Launch partners (first game published by December 31, 2026): 70% on all their games until June 30, 2027, then 60%.
 - No exclusivity: games can stay on Poki, CrazyGames or other portals.
 - Be honest: ads are not live yet (Gamealia is in the approval process to show ads), so there is no ad revenue and no payout has been made so far; never promise amounts or dates. Once ads are live: payouts monthly in USD from USD 50, by PayPal, Payoneer, Wise or bank transfer.

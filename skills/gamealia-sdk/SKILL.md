@@ -54,7 +54,7 @@ Custom events for the developer's Insights: `Gamealia.game.track(category, what,
 `Gamealia.analytics.trackOrder({ provider, sku, amount, currency, status })` (status `new|done|canceled`, only `done` or no status counts as a purchase; self-reported, shown only to the developer).
 Standard progression calls (level funnel, tutorial and offer rates in Insights; a jam can require the level and tutorial
 ones, "investor metrics"): `Gamealia.game.levelStart(id)` when a level starts and `Gamealia.game.levelEnd(id, "complete" | "fail" | "quit", { score? })`
-when it ends (id: a number or 1-32 of `[a-z0-9_.:-]`; endless games: `levelStart("run")` / `levelEnd("run", "fail")` per attempt);
+when it ends (id: a number or 1-32 of `[a-z0-9_.:-]`; endless games: `levelStart("run")` / `levelEnd("run", "fail")` per attempt); pass the run's score in `{ score }` when the game has one: after `gameplayStop` the portal offers the player a "Challenge a friend" share with that score, nothing else to code);
 `Gamealia.game.tutorialStart()` / `Gamealia.game.tutorialEnd({ skipped? })` around the tutorial (no tutorial: set `noTutorial: true`
 in the listing); `Gamealia.game.offer("rewarded" | "purchase", "shown" | "accepted" | "declined", { placement?, sku?, price?, currency? })`
 for monetization intent (no money counted). Add the level and tutorial calls to every game: they cost nothing and they are required
