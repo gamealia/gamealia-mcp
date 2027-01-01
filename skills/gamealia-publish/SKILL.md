@@ -251,7 +251,7 @@ do not rely on Gamealia's machine translation.
 
 ## Revenue (what to tell the developer)
 
-- 60% of the game's ad revenue; 100% of the ads seen by players who arrive through the developer's own link
+- 50% of the game's ad revenue; 100% of the ads seen by players who arrive through the developer's own link
   `https://gamealia.app/game/<slug>?ref=dev` (dashboard: "Copy your link", or the game's Share page), for the rest of that visit.
 - Launch partners (first game published by December 31, 2026): 70% on all their games until June 30, 2027, then 60%.
 - No exclusivity: games can stay on Poki, CrazyGames or other portals.

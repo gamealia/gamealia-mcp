@@ -3,7 +3,7 @@
 [![gamealia/gamealia-mcp MCP server](https://glama.ai/mcp/servers/gamealia/gamealia-mcp/badges/score.svg)](https://glama.ai/mcp/servers/gamealia/gamealia-mcp)
 
 Publish your web game on [Gamealia](https://gamealia.app) from your AI coding assistant, and keep
-**60–70% of the ad revenue** (100% from the players you bring), with **no exclusivity**.
+**50% of the ad revenue** (100% from the players you bring), with **no exclusivity**.
 
 Tell Claude Code, Cursor, Codex, VS Code, Gemini CLI, Windsurf, Cline, Zed or Claude Desktop:
 
@@ -99,8 +99,8 @@ it as a web game too.
 
 ## The deal for developers
 
-- 60% of your game's ad revenue; launch partners (first game live by December 31, 2026) get 70%
-  on all their games until June 30, 2027.
+- 50% of your game's ad revenue; launch partners (first game live by December 31, 2026) get 70%
+  on all their games until June 30, 2027, then 60%.
 - 100% of the ads seen by players who arrive through your own link.
 - Once ads are live, payouts are planned monthly once your confirmed balance reaches USD 50, by PayPal,
   Payoneer, Wise or international bank transfer.
